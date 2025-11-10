@@ -1,27 +1,33 @@
 pipeline {
     agent any
 
-    tools {
-        jdk 'JDK17'
-        maven 'Maven3'
-    }
-
     stages {
+
         stage('Checkout') {
-            // write your logic here
+            steps {
+                // If this job is "Pipeline script from SCM", you can also use: checkout scm
+                git url: 'https://github.com/krishna888tdk-cmd/java-standalone-application.git',
+                    branch: 'main'
+            }
         }
+
         stage('Build') {
-            // write your logic here
+            steps {
+                // Windows agent → use bat
+                bat 'mvn clean package'
+            }
         }
+
         stage('Run Application') {
-            // write your logic here
+            steps {
+                // Adjust jar name if your pom gives a different finalName
+        bat 'java -cp target/java-standalone-application-1.0-SNAPSHOT.jar com.expertszen.App'
+            }
         }
+
         stage('Test') {
-            // write your logic here
-            post {
-                always {
-                    junit 'target/surefire-reports/*.xml'
-                }
+            steps {
+                bat 'mvn test'
             }
         }
     }
